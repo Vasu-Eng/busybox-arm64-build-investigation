@@ -1,0 +1,31 @@
+diff --git a/libbb/hash_md5_sha.c b/libbb/hash_md5_sha.c
+index 57a8014..87f9fde 100644
+--- a/libbb/hash_md5_sha.c
++++ b/libbb/hash_md5_sha.c
+@@ -1190,8 +1190,7 @@ void FAST_FUNC sha1_begin(sha1_ctx_t *ctx)
+ 	ctx->hash[4] = 0xc3d2e1f0;
+ 	ctx->total64 = 0;
+ 	ctx->process_block = sha1_process_block64;
+-#if ENABLE_SHA1_HWACCEL
+-# if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
++#if ENABLE_SHA1_HWACCEL && defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+ 	{
+ 		int ni = shaNI;
+ 		if (!ni)
+@@ -1200,7 +1199,6 @@ void FAST_FUNC sha1_begin(sha1_ctx_t *ctx)
+ 			ctx->process_block = sha1_process_block64_shaNI;
+ 	}
+ # endif
+-#endif
+ }
+ 
+ static const uint32_t init256[] ALIGN4 = {
+@@ -1312,7 +1310,7 @@ unsigned FAST_FUNC sha1_end(sha1_ctx_t *ctx, void *resbuf)
+ 
+ 	hash_size = 8;
+ 	if (ctx->process_block == sha1_process_block64
+-#if ENABLE_SHA1_HWACCEL
++#if ENABLE_SHA1_HWACCEL && defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+ 	 || ctx->process_block == sha1_process_block64_shaNI
+ #endif
+ 	) {
